@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -80,11 +79,7 @@ func (c *Client) do(method string, req *Request, result any) error {
 	fullURL := fmt.Sprintf("%s/%s", c.apiHost, path)
 
 	if len(req.Query) > 0 {
-		q := url.Values{}
-		for k, v := range req.Query {
-			q.Set(k, queryValue(v))
-		}
-		fullURL += "?" + q.Encode()
+		fullURL += "?" + encodeQuery(req.Query)
 	}
 
 	var payload []byte
@@ -233,24 +228,4 @@ func readHeaders(value js.Value) http.Header {
 
 	value.Call("forEach", callback)
 	return headers
-}
-
-func queryValue(v any) string {
-	switch val := v.(type) {
-	case string:
-		return val
-	case float64:
-		if val == float64(int64(val)) {
-			return strconv.FormatInt(int64(val), 10)
-		}
-		return strconv.FormatFloat(val, 'f', -1, 64)
-	case int:
-		return strconv.Itoa(val)
-	case int64:
-		return strconv.FormatInt(val, 10)
-	case bool:
-		return strconv.FormatBool(val)
-	default:
-		return fmt.Sprintf("%v", v)
-	}
 }

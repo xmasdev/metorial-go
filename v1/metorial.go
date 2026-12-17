@@ -327,6 +327,7 @@ func New(opts ...Option) (*MetorialSdk, error) {
 		SandboxSpecs:                          endpoints.NewSandboxSpecsEndpoint(c),
 		Sandbox:                               sandbox.NewClient(endpoints.NewSandboxMachinesAccessEndpoint(c)),
 		Management: &ManagementEndpoints{
+			Instance:                              management.NewInstanceEndpoint(c),
 			Providers:                             management.NewProvidersEndpoint(c),
 			ProvidersVersions:                     management.NewProvidersVersionsEndpoint(c),
 			ProvidersTools:                        management.NewProvidersToolsEndpoint(c),

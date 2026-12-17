@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -148,11 +147,7 @@ func (c *Client) doWithRetry(method string, req *Request, result any, tryCount i
 
 	// Add query parameters
 	if len(req.Query) > 0 {
-		q := url.Values{}
-		for k, v := range req.Query {
-			q.Set(k, queryValue(v))
-		}
-		fullURL += "?" + q.Encode()
+		fullURL += "?" + encodeQuery(req.Query)
 	}
 
 	// Build request body
@@ -310,27 +305,6 @@ func (c *Client) doRawWithRetry(method string, fullURL string, body []byte, head
 	}
 
 	return result, nil
-}
-
-// queryValue converts a value to a query string value.
-func queryValue(v any) string {
-	switch val := v.(type) {
-	case string:
-		return val
-	case float64:
-		if val == float64(int64(val)) {
-			return strconv.FormatInt(int64(val), 10)
-		}
-		return strconv.FormatFloat(val, 'f', -1, 64)
-	case int:
-		return strconv.Itoa(val)
-	case int64:
-		return strconv.FormatInt(val, 10)
-	case bool:
-		return strconv.FormatBool(val)
-	default:
-		return fmt.Sprintf("%v", v)
-	}
 }
 
 // requestTimeout bounds a request. Exec calls wait for the command, so they
